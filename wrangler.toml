@@ -1,0 +1,5 @@
+# Cloudflare Pages 프로젝트 설정 (선택 사항 — 대시보드 Git 연동만으로도 배포 가능)
+# 사용법: `npx wrangler pages deploy dist --project-name=hyehtaek-namchimban`
+name = "hyehtaek-namchimban"
+compatibility_date = "2026-12-25"
+pages_build_output_dir = "dist"

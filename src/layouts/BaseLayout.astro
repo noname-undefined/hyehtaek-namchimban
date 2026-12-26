@@ -1,0 +1,109 @@
+---
+import { SITE, BASE_PATH, absoluteUrl, href, websiteJsonLd } from '../config/site';
+import { serializeJsonLd } from '../lib/seo';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  /** 페이지 고유 제목 (사이트명은 자동으로 붙음) */
+  title: string;
+  description: string;
+  /** canonical 경로 (예: '/calculator/child-benefit/'). 기본값은 현재 경로 */
+  path?: string;
+  noindex?: boolean;
+  ogType?: string;
+  /** 페이지별 JSON-LD 객체 배열 */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, path, noindex = false, ogType = 'website', jsonLd = [] } = Astro.props;
+
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const rawPath = path ?? Astro.url.pathname;
+// 서브패스 배포 시 Astro.url.pathname 에 붙는 base 를 떼고 canonical 경로를 만든다.
+const strippedPath =
+  BASE_PATH && rawPath.startsWith(BASE_PATH) ? rawPath.slice(BASE_PATH.length) || '/' : rawPath;
+const canonicalPath = strippedPath.endsWith('/') || strippedPath.includes('.') ? strippedPath : `${strippedPath}/`;
+const canonical = absoluteUrl(canonicalPath);
+const ogImage = absoluteUrl(SITE.ogImage);
+
+const graph = [websiteJsonLd(), ...jsonLd];
+const { ga4MeasurementId, cloudflareWebAnalyticsToken } = SITE.analytics;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#1d4ed8" />
+    <meta name="author" content={SITE.name} />
+    <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={href('/favicon.svg')} />
+    <link rel="sitemap" type="application/xml" href={href('/sitemap-index.xml')} />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- 검색엔진 소유확인 (src/config/site.ts 값이 있을 때만 출력) -->
+    {SITE.verification.googleSearchConsole && (
+      <meta name="google-site-verification" content={SITE.verification.googleSearchConsole} />
+    )}
+    {SITE.verification.naverSearchAdvisor && (
+      <meta name="naver-site-verification" content={SITE.verification.naverSearchAdvisor} />
+    )}
+    {SITE.verification.bingWebmaster && (
+      <meta name="msvalidate.01" content={SITE.verification.bingWebmaster} />
+    )}
+
+    {graph.map((item) => (
+      <script type="application/ld+json" is:inline set:html={serializeJsonLd(item)} />
+    ))}
+
+    {ga4MeasurementId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4MeasurementId}`}></script>
+        <script is:inline define:vars={{ ga4MeasurementId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', ga4MeasurementId);
+        </script>
+      </>
+    )}
+    {cloudflareWebAnalyticsToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={`{"token": "${cloudflareWebAnalyticsToken}"}`}
+      ></script>
+    )}
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a class="skip-link" href="#main">본문으로 바로가기</a>
+    <Header />
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

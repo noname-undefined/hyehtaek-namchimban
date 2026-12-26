@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { SITE, absoluteUrl, href } from '../../config/site';
+import { GUIDES } from '../../data/guides';
+import { breadcrumbJsonLd, webPageJsonLd } from '../../lib/seo';
+
+const title = '양육지원금·2027 제도 변경 가이드 8편';
+const description =
+  '2027 아이맞이지원금 지급 일정, 아동기본수당 가정보육 가산, 1~6월생 소급·차액 정산, 우대지역 +500만원, 개편안 비교, 2027 최저임금·4대보험·기준중위소득, 프리랜서 원천징수 2.2%, 쌍둥이·다태아 계산까지 출처와 함께 정리한 가이드 모음입니다.';
+
+const pagePath = '/guides/';
+const jsonLd = [
+  webPageJsonLd({ name: title, description, path: pagePath }),
+  {
+    '@type': 'ItemList',
+    name: '혜택나침반 가이드',
+    numberOfItems: GUIDES.length,
+    itemListElement: GUIDES.map((g, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: g.title,
+      description: g.description,
+      url: absoluteUrl(`/guides/${g.slug}/`),
+    })),
+  },
+  breadcrumbJsonLd([{ name: '홈', path: '/' }, { name: '가이드', path: pagePath }]),
+];
+---
+
+<BaseLayout title={title} description={description} path={pagePath} jsonLd={jsonLd}>
+  <div class="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+    <Breadcrumbs items={[{ name: '가이드' }]} />
+
+    <header class="mt-4">
+      <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">GUIDES</p>
+      <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">양육지원금·2027 제도 변경 가이드</h1>
+      <p class="mt-3 max-w-3xl text-[0.98rem] leading-relaxed text-slate-600">
+        검색으로 찾아오신 분이 한 글만 읽어도 필요한 숫자와 주의사항을 알 수 있도록, 확인된 근거와 아직 발표되지 않은 항목을 구분해 정리했습니다.
+        모든 글의 확인 기준일은 <strong>{SITE.checkedAt}</strong>입니다.
+      </p>
+    </header>
+
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+      {
+        GUIDES.map((g, i) => (
+          <li>
+            <article class="relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-800">{g.category}</span>
+                <span class="text-slate-500">약 {g.readingMinutes}분</span>
+                <span class="text-slate-400" aria-hidden="true">·</span>
+                <span class="text-slate-500">확인일 {g.updated}</span>
+              </div>
+              <h2 class="mt-3 text-lg font-bold leading-snug text-slate-900">
+                <a href={href(`/guides/${g.slug}/`)} class="rounded after:absolute after:inset-0 hover:text-blue-700">
+                  <span class="mr-1 text-blue-700" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  {g.title}
+                </a>
+              </h2>
+              <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{g.description}</p>
+              <p class="mt-4 text-sm font-semibold text-blue-700" aria-hidden="true">읽기 →</p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-6" aria-labelledby="guides-calc-title">
+      <h2 id="guides-calc-title" class="text-lg font-bold text-slate-900">글 대신 바로 계산하기</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <a href={href('/calculator/child-benefit/')} class="rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50/40">
+          <p class="text-sm font-bold text-slate-900">2027 양육지원금 계산기</p>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">아이맞이지원금·아동기본수당·1~6월생 정산·13세까지 현금흐름</p>
+        </a>
+        <a href={href('/calculator/2027-withholding/')} class="rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50/40">
+          <p class="text-sm font-bold text-slate-900">2027 원천징수 2.2% vs 3.3% 계산기</p>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">세전 금액별 실수령액과 월·연 차액</p>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

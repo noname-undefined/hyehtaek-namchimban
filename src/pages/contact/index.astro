@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { SITE, href } from '../../config/site';
+import { breadcrumbJsonLd, webPageJsonLd } from '../../lib/seo';
+
+const title = '문의·오류 제보';
+const description =
+  '혜택나침반 문의·오류 제보 페이지. 서버 없이 복사 가능한 제보 양식으로 금액 오류, 바뀐 제도, 개선 의견을 이메일이나 GitHub 이슈로 보낼 수 있습니다.';
+
+const pagePath = '/contact/';
+const jsonLd = [
+  webPageJsonLd({ name: title, description, path: pagePath }),
+  breadcrumbJsonLd([{ name: '홈', path: '/' }, { name: '문의·오류 제보', path: pagePath }]),
+];
+---
+
+<BaseLayout title={title} description={description} path={pagePath} jsonLd={jsonLd}>
+  <div class="mx-auto max-w-3xl px-4 py-6 sm:py-8">
+    <Breadcrumbs items={[{ name: '문의·오류 제보' }]} />
+    <header class="mt-4">
+      <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">CONTACT</p>
+      <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">문의·오류 제보</h1>
+      <p class="mt-3 text-[0.98rem] leading-relaxed text-slate-600">
+        금액이 틀렸거나, 제도가 바뀌었거나, 더 나은 기능이 떠오르셨나요?
+        이 사이트는 서버가 없어서 아래 <strong>제보 양식을 채우고 복사</strong>해 이메일이나 GitHub 이슈로 보내 주세요.
+        입력한 내용은 어디에도 전송되지 않고 브라우저에서만 양식 글이 만들어집니다.
+      </p>
+    </header>
+
+    <!-- 제보 양식 -->
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="form-title">
+      <h2 id="form-title" class="text-lg font-bold text-slate-900">1. 제보 양식 작성</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block text-sm">
+          <span class="font-semibold text-slate-800">유형</span>
+          <select id="c-type" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-500">
+            <option>금액·수치 오류</option>
+            <option>제도 변경·업데이트</option>
+            <option>계산 로직 문의</option>
+            <option>사이트 오류·접근성</option>
+            <option>기능 제안</option>
+            <option>기타 문의</option>
+          </select>
+        </label>
+        <label class="block text-sm">
+          <span class="font-semibold text-slate-800">관련 페이지·항목</span>
+          <input id="c-page" type="text" placeholder="예: 2027 양육지원금 계산기 / 아동기본수당" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500" />
+        </label>
+        <label class="block text-sm sm:col-span-2">
+          <span class="font-semibold text-slate-800">현재 표시된 내용</span>
+          <input id="c-current" type="text" placeholder="예: 우대지역 아동기본수당 월 30만원으로 표시됨" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500" />
+        </label>
+        <label class="block text-sm sm:col-span-2">
+          <span class="font-semibold text-slate-800">정정·제안 내용 <span class="text-rose-600">*</span></span>
+          <textarea id="c-body" rows="5" placeholder="어떤 내용이 어떻게 바뀌어야 하는지 적어 주세요." class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-blue-500"></textarea>
+        </label>
+        <label class="block text-sm sm:col-span-2">
+          <span class="font-semibold text-slate-800">근거 자료 링크 (선택)</span>
+          <input id="c-link" type="url" placeholder="예: https://www.bokjiro.go.kr/... 공고 링크" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500" />
+        </label>
+        <label class="block text-sm sm:col-span-2">
+          <span class="font-semibold text-slate-800">회신 받을 이메일 (선택)</span>
+          <input id="c-email" type="email" autocomplete="email" placeholder="답변을 받고 싶다면 적어 주세요 (제보 양식에만 포함됩니다)" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500" />
+        </label>
+      </div>
+    </section>
+
+    <!-- 양식 미리보기 + 복사 -->
+    <section class="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="preview-title">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="preview-title" class="text-lg font-bold text-slate-900">2. 완성된 제보 내용 복사</h2>
+        <button type="button" id="c-copy" class="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800">
+          제보 양식 복사
+        </button>
+      </div>
+      <p id="c-error" role="alert" class="mt-2 hidden rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800"></p>
+      <label class="mt-3 block text-sm">
+        <span class="sr-only">완성된 제보 내용</span>
+        <textarea id="c-preview" rows="12" readonly aria-label="완성된 제보 내용 미리보기" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 font-mono text-xs leading-relaxed text-slate-800"></textarea>
+      </label>
+      <p id="c-toast" role="status" aria-live="polite" class="mt-2 hidden text-sm font-semibold text-blue-700"></p>
+    </section>
+
+    <!-- 보내는 방법 -->
+    <section class="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="send-title">
+      <h2 id="send-title" class="text-lg font-bold text-slate-900">3. 보내는 방법 (서버 없는 무료 방식)</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 p-4">
+          <h3 class="text-sm font-bold text-slate-900">이메일로 보내기</h3>
+          {
+            SITE.contactEmail ? (
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+                복사한 내용을 아래 주소로 보내 주세요.<br />
+                <a class="font-semibold text-blue-700 underline" href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent('[혜택나침반] 문의·오류 제보')}`}>{SITE.contactEmail}</a>
+              </p>
+            ) : (
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+                문의용 이메일 주소를 준비 중입니다. <strong>배포 전 <code>src/config/site.ts</code>의 <code>contactEmail</code>에 주소를 넣으면 이 자리에 mailto 링크가 표시됩니다.</strong>
+                지금은 운영자가 안내하는 이메일 주소로 복사한 양식을 보내 주세요.
+              </p>
+            )
+          }
+        </div>
+        <div class="rounded-xl border border-slate-200 p-4">
+          <h3 class="text-sm font-bold text-slate-900">GitHub 이슈로 보내기</h3>
+          {
+            SITE.githubIssuesUrl ? (
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+                저장소 이슈에 새 글을 만들어 복사한 내용을 붙여넣어 주세요.<br />
+                <a class="font-semibold text-blue-700 underline" href={SITE.githubIssuesUrl} target="_blank" rel="noopener noreferrer">GitHub Issues 열기</a>
+              </p>
+            ) : (
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+                GitHub 저장소를 공개하면 이 자리에 이슈 링크가 표시됩니다. <strong><code>src/config/site.ts</code>의 <code>githubIssuesUrl</code>에 주소를 넣으면 바로 활성화됩니다.</strong>
+              </p>
+            )
+          }
+        </div>
+      </div>
+      <p class="mt-4 text-xs leading-relaxed text-slate-500">
+        제보가 확인되면 <a class="underline" href={href('/sources/')}>정책 변경 로그</a>에 기록하고 계산기·가이드를 갱신합니다.
+        보낸 내용 중 이메일 주소는 답변 목적으로만 사용합니다. 자세한 내용은 <a class="underline" href={href('/privacy/')}>개인정보처리방침</a>을 확인하세요.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { copyText } from '../../scripts/store';
+
+  const typeEl = document.getElementById('c-type') as HTMLSelectElement;
+  const pageEl = document.getElementById('c-page') as HTMLInputElement;
+  const currentEl = document.getElementById('c-current') as HTMLInputElement;
+  const bodyEl = document.getElementById('c-body') as HTMLTextAreaElement;
+  const linkEl = document.getElementById('c-link') as HTMLInputElement;
+  const emailEl = document.getElementById('c-email') as HTMLInputElement;
+  const previewEl = document.getElementById('c-preview') as HTMLTextAreaElement;
+  const errorEl = document.getElementById('c-error') as HTMLParagraphElement;
+  const toastEl = document.getElementById('c-toast') as HTMLParagraphElement;
+
+  function buildReport(): string {
+    const lines: string[] = [];
+    lines.push('[혜택나침반 문의·오류 제보]');
+    lines.push(`유형: ${typeEl.value}`);
+    lines.push(`관련 페이지·항목: ${pageEl.value.trim() || '(미기재)'}`);
+    lines.push(`현재 표시된 내용: ${currentEl.value.trim() || '(미기재)'}`);
+    lines.push(`정정·제안 내용: ${bodyEl.value.trim() || '(미기재)'}`);
+    lines.push(`근거 자료 링크: ${linkEl.value.trim() || '(미기재)'}`);
+    lines.push(`회신 이메일: ${emailEl.value.trim() || '(미기재)'}`);
+    lines.push(`작성 일시: ${new Date().toLocaleString('ko-KR')}`);
+    lines.push(`페이지 주소: ${window.location.origin}${window.location.pathname}`);
+    return lines.join('\n');
+  }
+
+  function refresh(): void {
+    previewEl.value = buildReport();
+    const missing = bodyEl.value.trim() === '';
+    errorEl.textContent = missing ? '“정정·제안 내용”을 입력하면 제보 양식이 완성됩니다.' : '';
+    errorEl.classList.toggle('hidden', !missing);
+  }
+
+  for (const el of [typeEl, pageEl, currentEl, bodyEl, linkEl, emailEl]) {
+    el.addEventListener('input', refresh);
+    el.addEventListener('change', refresh);
+  }
+
+  refresh();
+
+  document.getElementById('c-copy')?.addEventListener('click', async () => {
+    refresh();
+    if (bodyEl.value.trim() === '') {
+      errorEl.classList.remove('hidden');
+      bodyEl.focus();
+      return;
+    }
+    const ok = await copyText(previewEl.value);
+    toastEl.textContent = ok ? '제보 양식을 복사했습니다. 이메일이나 GitHub 이슈에 붙여넣어 보내 주세요.' : '복사에 실패했습니다. 미리보기 내용을 직접 선택해 복사해 주세요.';
+    toastEl.classList.remove('hidden');
+  });
+</script>

@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* 접근성: 건너뛰기 링크 */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: #1d4ed8;
+  color: #fff;
+  border-radius: 0 0 0.5rem 0;
+  font-weight: 600;
+}
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+/* 키보드 포커스 표시 */
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 숫자 정렬 */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 가이드·법적 페이지 본문 스타일 */
+.prose {
+  line-height: 1.85;
+  color: #1e293b;
+  font-size: 1rem;
+}
+.prose > * + * {
+  margin-top: 1rem;
+}
+.prose h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.25rem;
+  font-size: 1.375rem;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+.prose h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.prose p + p {
+  margin-top: 0.85rem;
+}
+.prose a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  color: #1e40af;
+}
+.prose ul {
+  list-style: disc;
+  padding-left: 1.35rem;
+}
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.45rem;
+}
+.prose li + li {
+  margin-top: 0.35rem;
+}
+.prose strong {
+  font-weight: 700;
+  color: #0f172a;
+}
+.prose .table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+  line-height: 1.6;
+  min-width: 520px;
+}
+.prose th,
+.prose td {
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th:last-child,
+.prose td:last-child {
+  border-right: 0;
+}
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+.prose th {
+  background: #f1f5f9;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+}
+.prose .callout {
+  border-left: 4px solid #2563eb;
+  background: #eff6ff;
+  padding: 0.9rem 1.05rem;
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.prose .callout-warn {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+.prose .callout p + p {
+  margin-top: 0.5rem;
+}
+
+/* 결과 막대 차트 */
+.bar-row {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr 6.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+}
+.bar-track {
+  height: 0.875rem;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #60a5fa);
+  border-radius: 9999px;
+  min-width: 2px;
+}
+.bar-fill-welcome {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+/* 인쇄 */
+.print-only {
+  display: none;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000;
+    font-size: 11.5pt;
+  }
+  .print-plain {
+    box-shadow: none !important;
+    border-color: #94a3b8 !important;
+    break-inside: avoid;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  a[href] {
+    text-decoration: none;
+    color: inherit;
+  }
+}

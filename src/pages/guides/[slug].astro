@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import { SITE, href, withBaseHtml } from '../../config/site';
+import { GUIDES, type Guide } from '../../data/guides';
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: Guide;
+}
+
+const { guide } = Astro.props;
+const pagePath = `/guides/${guide.slug}/`;
+const leadHtml = withBaseHtml(guide.lead.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'));
+
+const jsonLd = [
+  webPageJsonLd({ name: guide.title, description: guide.description, path: pagePath }),
+  articleJsonLd({
+    headline: guide.title,
+    description: guide.description,
+    path: pagePath,
+    datePublished: guide.updated,
+    dateModified: guide.updated,
+    section: guide.category,
+    keywords: guide.keywords,
+  }),
+  faqJsonLd(guide.faqs),
+  breadcrumbJsonLd([
+    { name: '홈', path: '/' },
+    { name: '가이드', path: '/guides/' },
+    { name: guide.title, path: pagePath },
+  ]),
+];
+---
+
+<BaseLayout title={guide.title} description={guide.description} path={pagePath} ogType="article" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+    <Breadcrumbs items={[{ name: '가이드', href: '/guides/' }, { name: guide.title }]} />
+
+    <div class="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <article>
+        <header>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-800">{guide.category}</span>
+            <span class="text-slate-500">약 {guide.readingMinutes}분</span>
+            <span class="text-slate-400" aria-hidden="true">·</span>
+            <span class="text-slate-500">확인 기준일 <time datetime={guide.updated}>{guide.updated}</time></span>
+          </div>
+          <h1 class="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">{guide.title}</h1>
+          <p class="mt-4 text-[1.02rem] leading-relaxed text-slate-700" set:html={leadHtml} />
+        </header>
+
+        <aside class="mt-6 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5" aria-label="계산기 안내">
+          <p class="text-sm font-bold text-slate-900">{guide.calculator.label}</p>
+          <p class="mt-1 text-sm leading-relaxed text-slate-700">{guide.calculator.description}</p>
+          <a
+            href={href(guide.calculator.href)}
+            class="mt-3 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800"
+          >
+            계산기 열기 <span aria-hidden="true">→</span>
+          </a>
+        </aside>
+
+        <div class="prose mt-6">
+          {
+            guide.sections.map((section) => (
+              <section aria-labelledby={`sec-${section.id}`}>
+                <h2 id={`sec-${section.id}`}>{section.heading}</h2>
+                <Fragment set:html={withBaseHtml(section.html)} />
+              </section>
+            ))
+          }
+        </div>
+
+        <FaqSection faqs={guide.faqs} class="mt-10" id="faq" title="자주 묻는 질문" />
+
+        <section class="mt-10" aria-labelledby="related-title">
+          <h2 id="related-title" class="text-xl font-bold tracking-tight text-slate-900">함께 읽기</h2>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            {
+              guide.related.map((r) => (
+                <li>
+                  <a href={href(r.href)} class="block h-full rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-900 transition hover:border-blue-300 hover:bg-blue-50/40 hover:text-blue-800">
+                    {r.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="guide-sources-title">
+          <h2 id="guide-sources-title" class="text-lg font-bold text-slate-900">출처</h2>
+          <ul class="mt-3 space-y-1.5 text-sm">
+            {
+              guide.sources.map((s) => (
+                <li>
+                  <a class="font-medium text-blue-700 underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                </li>
+              ))
+            }
+            <li><a class="font-medium text-blue-700 underline" href={href('/sources/')}>혜택나침반 전체 기준·출처와 정책 변경 로그</a></li>
+          </ul>
+          <p class="mt-4 text-xs leading-relaxed text-slate-500">
+            본 글은 {SITE.checkedAt} 확인 기준의 공개 자료를 정리한 참고 정보입니다. 정부·공공기관과 무관한 개인 운영 정보 도구이며,
+            최종 금액과 자격은 복지로와 거주지 행정복지센터에서 확인하세요.
+          </p>
+        </section>
+      </article>
+
+      <!-- 목차 -->
+      <aside class="no-print hidden lg:block" aria-label="목차">
+        <nav class="sticky top-20 rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">이 글의 목차</p>
+          <ol class="mt-2 space-y-1.5">
+            {
+              guide.sections.map((s, i) => (
+                <li>
+                  <a class="block rounded px-1.5 py-1 text-slate-600 hover:bg-slate-50 hover:text-blue-700" href={`#sec-${s.id}`}>
+                    <span class="mr-1 tabular text-xs text-slate-400">{i + 1}</span>
+                    {s.heading}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a class="block rounded px-1.5 py-1 text-slate-600 hover:bg-slate-50 hover:text-blue-700" href="#faq">자주 묻는 질문</a>
+            </li>
+          </ol>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

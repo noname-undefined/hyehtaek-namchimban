@@ -1,0 +1,69 @@
+# GitHub Pages 배포 (현재 주 배포 — 무료, HTTPS 자동)
+# - 저장소 Settings → Pages → Build and deployment → Source: GitHub Actions 로 설정하면 main 푸시마다 배포됩니다.
+# - 주소: https://noname-undefined.github.io/hyehtaek-namchimban/ (프로젝트 사이트라 서브패스 /hyehtaek-namchimban 가 붙습니다)
+# - 저장소 이름을 바꾸거나 커스텀 도메인을 쓰려면 BASE_PATH / SITE_URL 환경변수(아래 env)와 src/config/site.ts 주석을 함께 맞추세요.
+# - 주의: GitHub Pages 약관은 온라인 사업·주로 상업적 거래 목적의 사용을 금지합니다(광고 수익화 해석이 불명확).
+#   상업·광고가 필요해지면 Cloudflare Pages(deploy.yml)로 옮기고 이 워크플로는 끄거나 미리보기용으로만 쓰세요.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: https://noname-undefined.github.io
+      BASE_PATH: /hyehtaek-namchimban
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test & build
+        run: |
+          npm test
+          npm run build
+          npm run test:dom
+          npm run check:dist
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # Pages 가 아직 비활성화면 이 워크플로가 대신 활성화한다(저장소 관리자 권한 + pages: write 필요).
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

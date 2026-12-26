@@ -1,0 +1,65 @@
+---
+/**
+ * 정책 상태 배지
+ *  - confirmed: 확정
+ *  - pending: 법 개정·시행령 대기
+ *  - unpublished: 지자체·세부기준 미발표
+ *  - estimate: 참고 추정
+ *  - info: 참고
+ */
+type BadgeStatus = 'confirmed' | 'pending' | 'unpublished' | 'estimate' | 'info';
+
+interface Props {
+  status: BadgeStatus;
+  /** 라벨 재정의 (예: '법 개정 대기') */
+  label?: string;
+  class?: string;
+  /** 아이콘 생략 */
+  plain?: boolean;
+}
+
+const { status, label, class: className = '', plain = false } = Astro.props;
+
+const META: Record<BadgeStatus, { text: string; cls: string; dot: string }> = {
+  confirmed: {
+    text: '확정',
+    cls: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
+    dot: 'bg-emerald-600',
+  },
+  pending: {
+    text: '법 개정·시행령 대기',
+    cls: 'bg-amber-50 text-amber-900 ring-amber-600/25',
+    dot: 'bg-amber-500',
+  },
+  unpublished: {
+    text: '지자체·세부기준 미발표',
+    cls: 'bg-rose-50 text-rose-800 ring-rose-600/20',
+    dot: 'bg-rose-500',
+  },
+  estimate: {
+    text: '참고 추정',
+    cls: 'bg-violet-50 text-violet-800 ring-violet-600/20',
+    dot: 'bg-violet-500',
+  },
+  info: {
+    text: '참고',
+    cls: 'bg-slate-100 text-slate-700 ring-slate-500/20',
+    dot: 'bg-slate-400',
+  },
+};
+
+const m = META[status];
+const text = label ?? m.text;
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset whitespace-nowrap',
+    m.cls,
+    className,
+  ]}
+  data-status={status}
+>
+  {!plain && <span class:list={['h-1.5 w-1.5 rounded-full', m.dot]} aria-hidden="true"></span>}
+  {text}
+</span>
