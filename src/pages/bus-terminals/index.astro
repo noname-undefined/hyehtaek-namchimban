@@ -8,15 +8,17 @@ import {
   BUS_TERMINALS_CHECKED_AT,
   DATA_STATUS_META,
   REGION_FILTERS,
+  SCHEDULE_QUERY_DATE,
   TYPE_FILTERS,
   countTimetableRoutes,
+  type BusTerminal,
   type DataStatus,
 } from '../../data/busTerminals';
 import { breadcrumbJsonLd, webPageJsonLd } from '../../lib/seo';
 
 const title = '전국 시외·고속버스터미널 시간표 — 공식 홈페이지 기준 안내';
 const description =
-  '전국 주요 시외·고속버스터미널 17곳의 주소·전화·공식 홈페이지·공식 예매처와 공식 시간표를 권역·구분별로 검색해 비교합니다. 모든 정보는 터미널·지자체 공식 홈페이지와 공식 예매 포털(고속버스통합예매·티머니 시외버스·버스타고)에서 2026-12-26 확인했습니다.';
+  '전국 주요 시외·고속버스터미널 17곳의 주소·전화·공식 홈페이지·공식 예매처와 공식 시간표(첫차~막차·출발시각·소요시간·요금)를 페이지에서 바로 보고 권역·구분별로 검색해 비교합니다. 모든 정보는 터미널·지자체 공식 홈페이지와 공식 예매 포털(고속버스통합예매·티머니 시외버스·버스타고)에서 2026-12-26 확인, 시간표는 2026-12-28(월) 출발 편 조회 기준입니다.';
 
 const pagePath = '/bus-terminals/';
 
@@ -36,6 +38,18 @@ const statusOrder: DataStatus[] = ['timetable', 'summary', 'portal_only'];
 
 const regionLabel = (value: string) => REGION_FILTERS.find((r) => r.value === value)?.label ?? value;
 const typeLabel = (value: string) => TYPE_FILTERS.find((r) => r.value === value)?.label ?? value;
+
+/** 카드에 바로 표시하는 출발 횟수 합계 */
+const departureCount = (t: BusTerminal) => t.routes.reduce((sum, r) => sum + (r.times?.length ?? 0), 0);
+/** 외부 예매처 버튼 문구 통일 */
+const bookingLabel = (label: string) => {
+  if (label.includes('버스타고')) return '버스타고에서 조회·예매하기';
+  if (label.includes('고속버스통합예매')) return '코버스에서 조회·예매하기';
+  if (label.includes('티머니')) return '티머니 시외버스에서 조회·예매하기';
+  return label;
+};
+/** 기본으로 바로 보여 주는 출발시각 개수(이보다 많으면 "전체 N회 보기"로 펼침) */
+const INLINE_TIME_LIMIT = 12;
 
 const jsonLd = [
   webPageJsonLd({ name: title, description, path: pagePath }),
@@ -69,9 +83,11 @@ const jsonLd = [
       <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">전국 시외·고속버스터미널</h1>
       <p class="mt-3 max-w-3xl text-[0.98rem] leading-relaxed text-slate-600">
         지방 버스터미널 시간표는 출처마다 값이 달라 <strong>터미널·지자체 공식 홈페이지와 공식 예매 포털</strong>에서 직접 확인한 값만 정리했습니다.
-        공식 사이트가 예약·조회 화면만 제공하는 터미널은 시각·요금을 지어내지 않고 <strong>“공식 예매 사이트에서 실시간 조회 필요”</strong>로 표시합니다.
+        이제 <strong>“시간표 보기” 링크를 누르기 전에</strong> 각 터미널 카드에서 주요 노선의 <strong>첫차~막차·출발시각·소요시간·요금</strong>을 화면에 바로 볼 수 있고,
+        더 자세한 시간표·잔여석은 카드의 <strong>「공식 홈페이지에서 시간표 보기」</strong> 또는 <strong>코버스·버스타고</strong> 예매 버튼으로 이동해 확인합니다.
       </p>
       <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <span class="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">출발시각 조회 기준일 <time datetime={SCHEDULE_QUERY_DATE}>{SCHEDULE_QUERY_DATE}</time>(월)</span>
         <span class="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">확인 기준일 <time datetime={BUS_TERMINALS_CHECKED_AT}>{BUS_TERMINALS_CHECKED_AT}</time></span>
         <span class="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">터미널 {BUS_TERMINALS.length}곳</span>
         <span class="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">시간표 수록 노선 {timetableRouteCount}개</span>
@@ -83,7 +99,8 @@ const jsonLd = [
       <p class="font-bold">꼭 확인하세요 — 출발 전 공식 예매처에서 최종 확인</p>
       <p class="mt-1 text-[0.9rem]">
         지방 터미널 배차는 계절·요일·휴일·도로 사정에 따라 수시로 변경되거나 결행될 수 있습니다. 이 페이지의 시간·요금은
-        확인일({BUS_TERMINALS_CHECKED_AT}) 기준 공식 게시값이며, 실제 탑승 전에는 각 카드의 공식 홈페이지·예매처에서 잔여석과 운행 여부를 다시 확인하세요.
+        고속버스통합예매(코버스)·버스타고·터미널 공식 홈페이지에서 <strong>{SCHEDULE_QUERY_DATE}(월)</strong> 출발 편을 조회한 값(확인일 {BUS_TERMINALS_CHECKED_AT})이며,
+        실제 탑승 전에는 각 카드의 공식 홈페이지·예매처에서 잔여석과 운행 여부를 다시 확인하세요.
         블로그·개인 정리 글의 시간표는 사용하지 않았습니다.
       </p>
     </aside>
@@ -213,6 +230,7 @@ const jsonLd = [
         {
           BUS_TERMINALS.map((t) => {
             const status = DATA_STATUS_META[t.dataStatus];
+            const scheduleHref = t.timetableUrl ?? t.officialUrl;
             const keywords = [
               t.name,
               t.city,
@@ -236,7 +254,14 @@ const jsonLd = [
                       </div>
                       <h3 class="mt-2 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">{t.name}</h3>
                     </div>
-                    <span class:list={['shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset', status.badgeClass]}>{status.label}</span>
+                    <span class:list={['shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset', status.badgeClass]}>
+                      {status.label}
+                      {t.routes.length > 0 && (
+                        <span class="ml-1 font-semibold opacity-80">
+                          ({t.routes.length}노선 · {departureCount(t)}회{t.timetableQueryDate ? ` · ${t.timetableQueryDate} 조회` : ''})
+                        </span>
+                      )}
+                    </span>
                   </div>
 
                   <dl class="mt-4 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
@@ -252,12 +277,27 @@ const jsonLd = [
                     )}
                     <div class="flex gap-2">
                       <dt class="shrink-0 font-semibold text-slate-500">확인일</dt>
-                      <dd class="text-slate-800"><time datetime={t.checkedAt}>{t.checkedAt}</time></dd>
+                      <dd class="text-slate-800">
+                        <time datetime={t.checkedAt}>{t.checkedAt}</time>
+                        {t.timetableQueryDate && (
+                          <span class="ml-1 text-xs text-slate-500">(시간표는 <time datetime={t.timetableQueryDate}>{t.timetableQueryDate}</time>(월) 출발 편 조회 기준)</span>
+                        )}
+                      </dd>
                     </div>
                   </dl>
 
                   <div class="mt-4 flex flex-wrap gap-2 text-sm">
-                    {t.officialUrl && (
+                    {scheduleHref && (
+                      <a
+                        href={scheduleHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white transition hover:bg-emerald-800"
+                      >
+                        공식 홈페이지에서 시간표 보기 <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                    {t.officialUrl && t.officialUrl !== scheduleHref && (
                       <a
                         href={t.officialUrl}
                         target="_blank"
@@ -267,16 +307,6 @@ const jsonLd = [
                         공식 홈페이지 <span aria-hidden="true">↗</span>
                       </a>
                     )}
-                    {t.timetableUrl && t.timetableUrl !== t.officialUrl && (
-                      <a
-                        href={t.timetableUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50"
-                      >
-                        시간표·조회 <span aria-hidden="true">↗</span>
-                      </a>
-                    )}
                     {t.reservationUrls.map((r) => (
                       <a
                         href={r.url}
@@ -284,7 +314,7 @@ const jsonLd = [
                         rel="noopener noreferrer"
                         class="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white transition hover:bg-blue-800"
                       >
-                        {r.label} <span aria-hidden="true">↗</span>
+                        {bookingLabel(r.label)} <span aria-hidden="true">↗</span>
                       </a>
                     ))}
                   </div>
@@ -310,11 +340,11 @@ const jsonLd = [
                     {t.routes.length > 0 ? (
                       <>
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                          <h4 class="text-sm font-bold text-slate-900">주요 노선 시간표·요금</h4>
-                          <p class="text-xs text-slate-500">노선 {t.routes.length}개 · 출처는 각 행의 “공식 원문”</p>
+                          <h4 class="text-sm font-bold text-slate-900">주요 노선 시간표 (첫차~막차 · 출발시각 · 소요시간 · 요금)</h4>
+                          <p class="text-xs text-slate-500">노선 {t.routes.length}개 · 출발 {departureCount(t)}회 · 출처는 각 행의 “공식 원문”</p>
                         </div>
                         <div class="mt-2 overflow-x-auto rounded-xl border border-slate-200">
-                          <table class="w-full min-w-[860px] text-sm">
+                          <table class="w-full min-w-[1040px] text-sm">
                             <caption class="sr-only">{t.name} 주요 노선 시간표</caption>
                             <thead>
                               <tr class="bg-slate-50 text-left text-xs text-slate-500">
@@ -323,12 +353,13 @@ const jsonLd = [
                                 <th scope="col" class="px-3 py-2.5 font-semibold">첫차~막차 / 배차</th>
                                 <th scope="col" class="px-3 py-2.5 font-semibold">소요시간</th>
                                 <th scope="col" class="px-3 py-2.5 font-semibold">요금</th>
+                                <th scope="col" class="px-3 py-2.5 font-semibold">출발시각</th>
                                 <th scope="col" class="px-3 py-2.5 font-semibold">출처</th>
                               </tr>
                             </thead>
                             <tbody>
                               {t.routes.map((r) => (
-                                <tr class="border-t border-slate-100 align-top">
+                                <tr class="border-t border-slate-100 align-top" data-route-row data-route-dest={r.destination.toLowerCase()}>
                                   <td class="px-3 py-2.5">
                                     <span class="font-semibold text-slate-900">{r.destination}</span>
                                     {r.note && <span class="mt-1 block text-xs leading-relaxed text-slate-500">{r.note}</span>}
@@ -344,6 +375,36 @@ const jsonLd = [
                                   </td>
                                   <td class="px-3 py-2.5 text-slate-700">{r.duration ?? '—'}</td>
                                   <td class="px-3 py-2.5 text-slate-700">{r.fare ?? '—'}</td>
+                                  <td class="px-3 py-2.5">
+                                    {r.times && r.times.length > 0 ? (
+                                      r.times.length <= INLINE_TIME_LIMIT ? (
+                                        <p class="flex flex-wrap gap-1 [font-variant-numeric:tabular-nums] text-xs text-slate-700">
+                                          {r.times.map((tm) => (
+                                            <span class="rounded-md bg-slate-50 px-1.5 py-0.5 ring-1 ring-inset ring-slate-200">{tm}</span>
+                                          ))}
+                                        </p>
+                                      ) : (
+                                        <>
+                                          <p class="flex flex-wrap gap-1 [font-variant-numeric:tabular-nums] text-xs text-slate-700">
+                                            {r.times.slice(0, 8).map((tm) => (
+                                              <span class="rounded-md bg-slate-50 px-1.5 py-0.5 ring-1 ring-inset ring-slate-200">{tm}</span>
+                                            ))}
+                                            <span class="px-1 py-0.5 text-slate-500">… 외 {r.times.length - 8}회</span>
+                                          </p>
+                                          <details class="mt-1.5">
+                                            <summary class="cursor-pointer text-xs font-semibold text-blue-700">전체 {r.times.length}회 출발시각 보기</summary>
+                                            <p class="mt-2 flex flex-wrap gap-1.5 [font-variant-numeric:tabular-nums] text-xs text-slate-700">
+                                              {r.times.map((tm) => (
+                                                <span class="rounded-md bg-white px-1.5 py-0.5 ring-1 ring-inset ring-slate-200">{tm}</span>
+                                              ))}
+                                            </p>
+                                          </details>
+                                        </>
+                                      )
+                                    ) : (
+                                      <span class="text-xs text-slate-500">—</span>
+                                    )}
+                                  </td>
                                   <td class="px-3 py-2.5 text-xs">
                                     <a class="text-blue-700 underline" href={r.sourceUrl} target="_blank" rel="noopener noreferrer">공식 원문 ↗</a>
                                   </td>
@@ -352,30 +413,19 @@ const jsonLd = [
                             </tbody>
                           </table>
                         </div>
-                        {t.routes.some((r) => r.times && r.times.length > 0) && (
-                          <div class="mt-3 space-y-2">
-                            {t.routes.map((r) =>
-                              r.times && r.times.length > 0 ? (
-                                <details class="rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm">
-                                  <summary class="cursor-pointer font-semibold text-slate-800">
-                                    {r.destination} 전체 출발시간 보기 <span class="font-normal text-slate-500">({r.times.length}회{r.firstBus ? ` · ${r.firstBus}~${r.lastBus}` : ''})</span>
-                                  </summary>
-                                  <p class="mt-2 flex flex-wrap gap-1.5 tabular text-xs text-slate-700">
-                                    {r.times.map((tm) => (
-                                      <span class="rounded-md bg-white px-1.5 py-0.5 ring-1 ring-inset ring-slate-200">{tm}</span>
-                                    ))}
-                                  </p>
-                                </details>
-                              ) : null,
-                            )}
-                          </div>
-                        )}
+                        <p class="mt-2 text-xs text-slate-500">
+                          {t.timetableQueryDate ? (
+                            <>※ 출발시각·요금은 {t.timetableQueryDate}(월) 출발 편을 공식 예매 포털에서 조회한 값입니다. 날짜·요일·휴일·도로 사정에 따라 달라질 수 있습니다.</>
+                          ) : (
+                            <>※ 출발시각·요금은 터미널 공식 홈페이지 게시 시간표(확인일 {t.checkedAt}) 기준입니다. 날짜·요일·휴일·도로 사정에 따라 달라질 수 있습니다.</>
+                          )}
+                        </p>
                       </>
                     ) : (
                       <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
-                        <p class="font-semibold text-slate-800">공식 예매 사이트에서 실시간 조회 필요</p>
+                        <p class="font-semibold text-slate-800">공식 시간표 미수록 — 공식 홈페이지·예매처에서 실시간 조회</p>
                         <p class="mt-1 text-xs">
-                          이 터미널의 공식 홈페이지는 예약·조회(동적) 화면만 제공해 정적 시간표가 게시되어 있지 않습니다. 출발시각·요금·잔여석은 위 공식 예매처에서 확인하세요.
+                          이 터미널은 공식 조회 결과를 확보하지 못해 시간표를 지어내지 않고 비워 두었습니다. 출발시각·요금·잔여석은 위 공식 홈페이지·예매처에서 확인하세요.
                         </p>
                       </div>
                     )}
@@ -397,7 +447,8 @@ const jsonLd = [
       <h2 id="principles-title" class="text-lg font-bold tracking-tight text-slate-900">버스 터미널 데이터 수집 원칙</h2>
       <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
         <li><strong>공식 출처만</strong>: 터미널·지자체 공식 홈페이지와 공식 예매 포털(고속버스통합예매·티머니 시외버스·버스타고)에서 직접 확인한 값만 기재합니다. 블로그·위키·개인 정리 글은 옮기지 않습니다.</li>
-        <li><strong>없는 값은 만들지 않습니다</strong>: 공식 사이트가 동적 조회 전용이면 시각·요금을 추정하지 않고 <em>“공식 예매 사이트에서 실시간 조회 필요”</em>로 표시합니다.</li>
+        <li><strong>없는 값은 만들지 않습니다</strong>: 공식 조회 결과를 확보하지 못한 노선·터미널은 시각·요금을 추정하지 않고 <em>“공식 시간표 미수록 — 공식 홈페이지·예매처에서 실시간 조회”</em>로 표시합니다.</li>
+        <li><strong>조회 기준일 표시</strong>: 배차 시각·요금은 고속버스통합예매(코버스)·버스타고·터미널 공식 시간표에서 <strong>{SCHEDULE_QUERY_DATE}(월)</strong> 출발 편을 조회한 값이며, 카드마다 조회 기준일을 함께 표시합니다. 날짜·요일에 따라 달라질 수 있습니다.</li>
         <li><strong>확인일·출처 표시</strong>: 모든 터미널·노선에 확인일({BUS_TERMINALS_CHECKED_AT})과 공식 원문 URL을 붙입니다.</li>
         <li><strong>변경·제보</strong>: 시간표나 터미널 정보가 바뀌었다면 <a class="font-semibold text-blue-700 underline" href={href('/contact/')}>문의·오류 제보</a> 또는
           <a class="font-semibold text-blue-700 underline" href={SITE.githubIssuesUrl} target="_blank" rel="noopener noreferrer">GitHub Issues</a>로 알려 주세요.
@@ -443,6 +494,11 @@ const jsonLd = [
       const queryMatch = q === '' || haystack.includes(q);
       const show = regionMatch && typeMatch && queryMatch;
       item.hidden = !show;
+      for (const row of Array.from(item.querySelectorAll<HTMLElement>('[data-route-row]'))) {
+        const dest = row.dataset.routeDest ?? '';
+        const hit = q !== '' && dest.includes(q);
+        row.classList.toggle('bg-amber-50', hit);
+      }
       if (show) visible += 1;
     }
     if (countEl) countEl.textContent = `${visible}곳 표시 중`;

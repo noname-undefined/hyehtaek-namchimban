@@ -17,7 +17,7 @@ import {
 const VALID_REGIONS: Region[] = ['capital', 'chungcheong', 'honam', 'yeongnam', 'gangwon'];
 const VALID_TYPES: TerminalType[] = ['express', 'intercity', 'combined'];
 const VALID_STATUS: DataStatus[] = ['timetable', 'summary', 'portal_only'];
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const TIME_RE = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isHttpUrl(url: string): boolean {
@@ -107,14 +107,14 @@ describe('busTerminals 데이터 — 기본 무결성', () => {
     expect(allUrls).not.toMatch(/cjexpress/i);
   });
 
-  it('시간표 상태·요약 상태·포털 연결 상태가 모두 존재한다', () => {
+  it('시간표 상태·요약 상태가 존재하고 상태 라벨이 직관적으로 정리되어 있다', () => {
     const byStatus = (s: DataStatus) => BUS_TERMINALS.filter((t) => t.dataStatus === s);
     expect(byStatus('timetable').length).toBeGreaterThanOrEqual(2);
-    expect(byStatus('summary').length).toBeGreaterThanOrEqual(2);
-    expect(byStatus('portal_only').length).toBeGreaterThanOrEqual(8);
+    expect(byStatus('summary').length).toBeGreaterThanOrEqual(10);
+    expect(byStatus('timetable').length + byStatus('summary').length).toBe(BUS_TERMINALS.length);
     expect(DATA_STATUS_META.timetable.label).toBe('공식 시간표 수록');
-    expect(DATA_STATUS_META.summary.label).toBe('첫차·막차 확인');
-    expect(DATA_STATUS_META.portal_only.label).toBe('실시간 조회 연결');
+    expect(DATA_STATUS_META.summary.label).toBe('주요 노선 시간표 수록');
+    expect(DATA_STATUS_META.portal_only.label).toBe('실시간 조회만 가능');
     expect(TYPE_FILTERS.map((f) => f.value)).toEqual(['all', 'combined', 'express', 'intercity']);
   });
 });
@@ -202,6 +202,40 @@ describe('busTerminals 노선 데이터 — 공식 시간표 검증', () => {
     }
   });
 
+  it('주요 노선 시간표(summary) 터미널은 조회 기준일과 출발시각이 있는 노선을 가진다', () => {
+    for (const t of BUS_TERMINALS.filter((x) => x.dataStatus === 'summary')) {
+      expect(t.routes.length, `${t.id}: routes`).toBeGreaterThanOrEqual(4);
+      expect(t.timetableQueryDate, `${t.id}: timetableQueryDate`).toBe('2026-12-28');
+      const withTimes = t.routes.filter((r) => r.times && r.times.length > 0);
+      expect(withTimes.length, `${t.id}: 출발시각 노선`).toBe(t.routes.length);
+      for (const r of t.routes) {
+        expect(r.firstBus, `${t.id}/${r.destination}`).toBeDefined();
+        expect(r.lastBus, `${t.id}/${r.destination}`).toBeDefined();
+        expect(r.sourceUrl, `${t.id}/${r.destination}: sourceUrl`).toMatch(/^https?:\/\//);
+      }
+    }
+  });
+
+  it('수원·성남·대전·광주·부산 등 주요 거점은 고속(코버스)과 시외(버스타고) 시간표를 함께 수록한다', () => {
+    const find = (id: string) => BUS_TERMINALS.find((t) => t.id === id) as BusTerminal;
+    for (const id of ['suwon', 'seongnam', 'daejeon', 'gwangju', 'busan', 'dongdaegu', 'wonju']) {
+      const t = find(id);
+      expect(t.routes.some((r) => r.busType === 'express'), `${id}: 고속 노선`).toBe(true);
+      expect(t.routes.some((r) => r.busType === 'intercity'), `${id}: 시외 노선`).toBe(true);
+    }
+    const suwon = find('suwon');
+    expect(suwon.routes.find((r) => r.destination === '청주')?.firstBus).toBe('07:04');
+    expect(suwon.routes.find((r) => r.destination === '광주(유·스퀘어)')?.duration).toContain('3시간 5분');
+    const busan = find('busan');
+    expect(busan.routes.find((r) => r.destination === '서울경부(고속터미널)')?.times?.length).toBe(33);
+    const changwon = find('changwon');
+    expect(changwon.routes.length).toBeGreaterThanOrEqual(4);
+    expect(changwon.routes.every((r) => r.busType === 'express')).toBe(true);
+    const jeonjuExpress = find('jeonju-express');
+    expect(jeonjuExpress.routes.length).toBeGreaterThanOrEqual(5);
+    expect(jeonjuExpress.routes.every((r) => r.busType === 'express')).toBe(true);
+  });
+
   it('익산은 시외·고속 통합 터미널로 표기하고 고속터미널 별도 운영으로 적지 않는다', () => {
     const iksan = BUS_TERMINALS.find((t) => t.id === 'iksan')!;
     expect(iksan.type).toBe('combined');
@@ -212,7 +246,7 @@ describe('busTerminals 노선 데이터 — 공식 시간표 검증', () => {
   });
 
   it('시간표가 수록된 노선 수가 집계된다', () => {
-    expect(countTimetableRoutes()).toBeGreaterThanOrEqual(25);
+    expect(countTimetableRoutes()).toBeGreaterThanOrEqual(150);
     const cheongju = BUS_TERMINALS.find((t) => t.id === 'cheongju')!;
     expect(cheongju.routes.every((r) => (r.times?.length ?? 0) > 0)).toBe(true);
   });

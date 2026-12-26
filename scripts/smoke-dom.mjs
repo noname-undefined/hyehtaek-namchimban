@@ -283,8 +283,18 @@ if (page === 'bus-terminals') {
   const jeonju = $('#jeonju-intercity');
   check(jeonju && jeonju.textContent.includes('서울 남부(서울남부)'), '전주시외 카드에 서울남부 노선');
   check(jeonju && jeonju.querySelectorAll('details').length >= 5, '전주시외 전체 출발시간 펼치기');
-  const portalCard = $('#suwon');
-  check(portalCard && portalCard.textContent.includes('공식 예매 사이트에서 실시간 조회 필요'), '수원 포털 연결 안내');
+  const suwon = $('#suwon');
+  check(suwon && suwon.textContent.includes('주요 노선 시간표 수록'), '수원 카드 배지 — 주요 노선 시간표 수록');
+  check(suwon && suwon.textContent.includes('공식 홈페이지에서 시간표 보기'), '카드에 「공식 홈페이지에서 시간표 보기」 버튼');
+  check(suwon && suwon.textContent.includes('07:04') && suwon.textContent.includes('청주'), '수원 카드에 청주 노선 출발시각 인라인 표기');
+  check(suwon && suwon.textContent.includes('2026-12-28'), '카드에 조회 기준일 표기');
+  check(suwon && suwon.textContent.includes('코버스에서 조회·예매하기') && suwon.textContent.includes('버스타고에서 조회·예매하기'), '예매처 버튼 문구 통일');
+  search.value = '청주';
+  fire(search, 'input');
+  const cjHit = $('#suwon')?.querySelector('[data-route-row].bg-amber-50');
+  check(!!cjHit && cjHit.textContent.includes('청주'), '행선지 검색 시 해당 노선 행 강조');
+  search.value = '';
+  fire(search, 'input');
   check($$('a[href*="kobus.co.kr"]').length >= 1 && $$('a[href*="bustago.or.kr"]').length >= 1 && $$('a[href*="txbus.t-money.co.kr"]').length >= 1, '공식 예매 포털 링크 3종');
 }
 

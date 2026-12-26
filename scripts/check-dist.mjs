@@ -226,7 +226,7 @@ const pageChecks = [
   ['sources/index.html', ['정책 변경 로그', '2026-12-25']],
   ['about/index.html', ['서비스 소개']],
   ['contact/index.html', ['제보 양식', 'mailto', 'GitHub']],
-  ['bus-terminals/index.html', ['전국 시외·고속버스터미널', '번외 메뉴', '고속버스통합예매', '시외버스 통합예매', '버스타고', '공식 예매 사이트에서 실시간 조회 필요', '2026-12-26', '전주시외버스공용터미널', '청주시외버스터미널', '익산공용버스터미널']],
+  ['bus-terminals/index.html', ['전국 시외·고속버스터미널', '번외 메뉴', '고속버스통합예매', '시외버스 통합예매', '버스타고', '공식 홈페이지에서 시간표 보기', '주요 노선 시간표 수록', '2026-12-28', '2026-12-26', '전주시외버스공용터미널', '청주시외버스터미널', '익산공용버스터미널']],
 ];
 for (const [rel, needles] of pageChecks) {
   const s = fs.readFileSync(path.join(dist, rel), 'utf8');
@@ -239,6 +239,10 @@ ok('핵심 페이지 필수 콘텐츠 확인');
   const bt = fs.readFileSync(path.join(dist, 'bus-terminals/index.html'), 'utf8');
   const cardCount = (bt.match(/data-terminal-item/g) || []).length;
   check(cardCount >= 16, `bus-terminals: 터미널 카드 ${cardCount}곳 (16곳 이상)`);
+  const routeRows = (bt.match(/data-route-row/g) || []).length;
+  check(routeRows >= 120, `bus-terminals: 화면에 바로 표기한 노선 행 ${routeRows}개 (120개 이상)`);
+  check(bt.includes('공식 홈페이지에서 시간표 보기'), 'bus-terminals: 「공식 홈페이지에서 시간표 보기」 링크 문구');
+  check(bt.includes('전체 ') && bt.includes('회 출발시각 보기'), 'bus-terminals: 긴 출발시각 목록 인라인 펼침');
   check(bt.includes('href="/hyehtaek-namchimban/bus-terminals/"') || bt.includes(`${BASE}/bus-terminals/`), 'bus-terminals: 헤더·푸터·메인에서 배포 경로 포함 링크');
   const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   check(home.includes(`${BASE}/bus-terminals/`), 'index.html: 번외 버스 터미널 배너 링크');
