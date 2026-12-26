@@ -53,38 +53,6 @@ export const POLICY_CHECKED_AT = '2026-12-25';
 
 export const CHANGES_2027: PolicyChangeItem[] = [
   {
-    id: 'welcome-grant',
-    category: '출산·육아',
-    title: '아이맞이지원금 신설',
-    value: '첫째 1,000만 · 둘째 1,200만 · 셋째+ 1,500만원',
-    change: '신설 — 2027-01-01 이후 출생아, 출생 후 1년간 분기 4회 현금 지급',
-    detail:
-      '지방우대지역은 +500만원. 제도 시행일은 2027-07-01이지만 2027-01-01 출생아부터 소급 적용됩니다. 우대지역 최종 목록과 세부 지급일은 미발표입니다.',
-    status: 'pending',
-    statusNote: '예산 의결(2026-12-02)·복지부 발표(2026-12-03) 완료. 아동수당법 개정안은 2026-12-21 법제사법위원회 통과, 본회의 의결 여부 미확인.',
-    effective: '2027-07-01 시행 · 2027-01-01 출생아부터 소급',
-    sourceLabel: '복지로 — 2027 양육지원급여 안내',
-    sourceUrl: 'https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/news/1310715_1114.html',
-    checkedAt: POLICY_CHECKED_AT,
-    featured: true,
-  },
-  {
-    id: 'child-allowance',
-    category: '출산·육아',
-    title: '아동기본수당 신설',
-    value: '월 20만원 · 우대지역 30만원',
-    change: '13세 미만 아동 전원. 0~1세 가정양육(어린이집 미이용) 월 30만원 추가',
-    detail:
-      '기본지역 가정양육 0~1세는 월 50만원. 기본금액은 절반 현금·절반 지역사랑상품권 등으로 지급됩니다. 1~6월 출생아의 1~6월분 차액은 7월에 일괄 지급합니다.',
-    status: 'pending',
-    statusNote: '아동수당법 개정안 본회의 의결 여부가 2026-12-25 기준 확인되지 않았습니다.',
-    effective: '2027-07-01 시행 · 2027-01-01 출생아부터 소급',
-    sourceLabel: '복지로 — 2027 양육지원급여 안내',
-    sourceUrl: 'https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/news/1310715_1114.html',
-    checkedAt: POLICY_CHECKED_AT,
-    featured: true,
-  },
-  {
     id: 'minimum-wage',
     category: '급여·노동',
     title: '최저임금',
@@ -95,7 +63,7 @@ export const CHANGES_2027: PolicyChangeItem[] = [
     effective: '2027-01-01~12-31',
     sourceLabel: '고용노동부 고시 제2026-60호(2026-08-05)',
     sourceUrl: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744',
-    checkedAt: POLICY_CHECKED_AT,
+    checkedAt: '2026-12-27',
     featured: true,
   },
   {
@@ -109,7 +77,41 @@ export const CHANGES_2027: PolicyChangeItem[] = [
     effective: '2027-01-01',
     sourceLabel: '국민연금법 부칙 · 2027 4대보험 요율 정리',
     sourceUrl: 'https://studygov.kr/blog/20172-2027-4daebohum-yoyul-geunroja-budam/',
-    checkedAt: POLICY_CHECKED_AT,
+    checkedAt: '2026-12-27',
+    featured: true,
+  },
+  {
+    id: 'welcome-grant',
+    category: '출산·육아',
+    title: '아이맞이지원금 신설',
+    value: '첫째 1,000만 · 둘째 1,200만 · 셋째+ 1,500만원',
+    change: '신설 — 2027-01-01 이후 출생아, 출생 후 1년간 분기 4회 현금 지급',
+    detail:
+      '지방우대지역은 +500만원. 제도 시행일은 2027-07-01이지만 2027-01-01 출생아부터 소급 적용됩니다. 우대지역 최종 목록과 세부 지급일은 미발표입니다.',
+    status: 'pending',
+    statusNote:
+      '예산 의결(2026-12-02)·복지부 발표(2026-12-03) 완료. 아동수당법 개정안(의안 2224172)은 2026-12-21 법제사법위원회 통과. 2026-12-27 기준: 12-23 본회의 정회·산회 후 12-29(화) 본회의 예고, 표결 여부 미확정.',
+    effective: '2027-07-01 시행 · 2027-01-01 출생아부터 소급',
+    sourceLabel: '복지로 — 2027 양육지원급여 안내',
+    sourceUrl: 'https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/news/1310715_1114.html',
+    checkedAt: '2026-12-27',
+    featured: true,
+  },
+  {
+    id: 'child-allowance',
+    category: '출산·육아',
+    title: '아동기본수당 신설',
+    value: '월 20만원 · 우대지역 30만원',
+    change: '13세 미만 아동 전원. 0~1세 가정양육(어린이집 미이용) 월 30만원 추가',
+    detail:
+      '기본지역 가정양육 0~1세는 월 50만원. 기본금액은 절반 현금·절반 지역사랑상품권 등으로 지급됩니다. 1~6월 출생아의 1~6월분 차액은 7월에 일괄 지급합니다.',
+    status: 'pending',
+    statusNote:
+      '아동수당법 개정안(의안 2224172)은 2026-12-21 법제사법위원회를 통과했고 본회의 의결 전입니다. 2026-12-27 기준: 12-23 본회의 정회·산회 후 12-29(화) 본회의 예고, 표결 여부 미확정. 임시국회 회기 2027-01-08까지.',
+    effective: '2027-07-01 시행 · 2027-01-01 출생아부터 소급',
+    sourceLabel: '복지로 — 2027 양육지원급여 안내',
+    sourceUrl: 'https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/news/1310715_1114.html',
+    checkedAt: '2026-12-27',
     featured: true,
   },
   {
@@ -391,6 +393,12 @@ export const CHANGES_2027: PolicyChangeItem[] = [
 /** 정책 변경 로그 (출처·기준 페이지에 표시) */
 export const POLICY_LOG: { date: string; title: string; description: string }[] = [
   {
+    date: '2026-12-27',
+    title: '뉴스 연동 상단 업데이트 — 최저임금 10,700원 · 국민연금 10%',
+    description:
+      '2027-01-01 시행을 앞두고 최저임금·국민연금 보험료율 보도가 이어진 데 맞춰 주요 변경 하이라이트 순서를 최저임금 → 국민연금 → 아이맞이지원금 → 아동기본수당으로 올렸습니다(아시아경제 2026-12-27, CBS노컷뉴스 2026-12-26 보도 확인). 아동수당법 개정안은 12-23 본회의 정회·산회 후 12-29(화) 본회의가 예고돼 있으나 표결 여부는 미확정이라 상태 배지는 법 개정 대기를 유지했습니다.',
+  },
+  {
     date: '2026-12-25',
     title: '초기 데이터 구축 (기준일)',
     description:
@@ -434,6 +442,14 @@ export const SOURCE_GROUPS: SourceGroup[] = [
       { label: '세무법인 도유 — 프리랜서 원천징수 2.2% 해설(2026-12-16)', url: 'https://www.coketax.com/column-20261216-2351' },
       { label: '2027 4대보험 요율 정리(studygov)', url: 'https://studygov.kr/blog/20172-2027-4daebohum-yoyul-geunroja-budam/' },
       { label: '예원HR — 2027 4대보험 요율', url: 'https://www.yewonhr.com/salary-management/27%eb%85%84-4%eb%8c%80%eb%b3%b4%ed%97%98-%ec%9a%94%ec%9c%a8/' },
+      {
+        label: '아시아경제 — 2027년 달라지는 것들(최저임금 10,700원·국민연금 10%, 2026-12-27)',
+        url: 'https://view.asiae.co.kr/article/2026122414595793021',
+      },
+      {
+        label: 'CBS노컷뉴스 — 2027년부터 이렇게 달라집니다(2026-12-26)',
+        url: 'https://www.nocutnews.co.kr/news/6627370',
+      },
       { label: '국세청 보도참고자료 — 2026년 귀속 연말정산(2026-12-16)', url: 'https://www.nts.go.kr/' },
       { label: '정책브리핑 — 2026년 귀속 연말정산', url: 'https://www.korea.kr/multi/visualNewsView.do?newsId=148978195' },
     ],
