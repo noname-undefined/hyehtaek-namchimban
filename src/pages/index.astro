@@ -4,6 +4,7 @@ import StatusBadge from '../components/StatusBadge.astro';
 import { SITE, absoluteUrl, webApplicationJsonLd, href } from '../config/site';
 import { CHANGES_2027, POLICY_CHECKED_AT } from '../data/policies';
 import { GUIDES } from '../data/guides';
+import { BUS_TERMINALS } from '../data/busTerminals';
 import { webPageJsonLd } from '../lib/seo';
 
 const highlights = CHANGES_2027.filter((c) => c.featured);
@@ -261,6 +262,30 @@ const jsonLd = [
           ))
         }
       </ul>
+    </section>
+
+    <!-- 번외 메뉴: 전국 시외·고속버스터미널 -->
+    <section class="mt-12" aria-labelledby="bus-terminals-banner-title">
+      <a
+        href={href('/bus-terminals/')}
+        class="group flex flex-col gap-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 transition hover:border-indigo-300 hover:bg-indigo-50 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <p class="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-800">
+            <span class="rounded-full bg-white px-2 py-0.5 ring-1 ring-inset ring-indigo-200">번외 메뉴</span>
+            <span>BUS TERMINALS</span>
+          </p>
+          <h2 id="bus-terminals-banner-title" class="mt-1.5 text-lg font-bold tracking-tight text-slate-900">
+            번외 · 전국 시외·고속버스터미널
+          </h2>
+          <p class="mt-1 text-sm leading-relaxed text-slate-600">
+            전주·청주·익산·대전·광주·부산 등 전국 {BUS_TERMINALS.length}곳 터미널의 공식 홈페이지 기준 시간표·주소·전화·예매처를 권역별로 찾아봅니다.
+          </p>
+        </div>
+        <span class="shrink-0 rounded-xl bg-indigo-700 px-4 py-2.5 text-center text-sm font-bold text-white transition group-hover:bg-indigo-800">
+          버스 터미널 보기 →
+        </span>
+      </a>
     </section>
 
     <!-- 2027 주요 변경 하이라이트 -->

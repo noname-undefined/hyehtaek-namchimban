@@ -44,6 +44,10 @@ const PAGES = {
     html: 'guides/2027-child-benefit-schedule/index.html',
     url: pageUrl('/guides/2027-child-benefit-schedule/'),
   },
+  'bus-terminals': {
+    html: 'bus-terminals/index.html',
+    url: pageUrl('/bus-terminals/'),
+  },
 };
 
 const config = PAGES[page];
@@ -237,6 +241,51 @@ if (page === 'contact') {
 
 if (page === 'guide') {
   check($$('script[type="application/ld+json"]').length >= 3, 'JSON-LD 3개 이상');
+}
+
+if (page === 'bus-terminals') {
+  check(document.title.includes('전국 시외·고속버스터미널'), 'title');
+  const items = $$('[data-terminal-item]');
+  check(items.length >= 16, `터미널 카드 ${items.length}곳`);
+  check(items.every((li) => !li.hidden), '초기 전체 표시');
+  check($('#terminal-count').textContent.includes(`${items.length}곳`), '초기 카운트 표시');
+  check($('#terminal-empty').hidden, '초기 빈 결과 숨김');
+
+  $('[data-region-filter="honam"]').click();
+  const honam = items.filter((li) => !li.hidden);
+  check(honam.length >= 5 && honam.every((li) => li.dataset.region === 'honam'), `호남 필터 ${honam.length}곳`);
+  check($('[data-region-filter="honam"]').getAttribute('aria-pressed') === 'true', '호남 필터 활성 상태');
+  check($('[data-region-filter="all"]').getAttribute('aria-pressed') === 'false', '전체 필터 비활성 상태');
+  check(!$('[data-region-filter="all"]').classList.contains('bg-blue-700'), '이전 활성 버튼 스타일 해제');
+
+  $('[data-type-filter="express"]').click();
+  const honamExpress = items.filter((li) => !li.hidden);
+  check(honamExpress.length >= 1 && honamExpress.every((li) => li.dataset.type === 'express'), `호남+고속 필터 ${honamExpress.length}곳`);
+
+  $('[data-region-filter="all"]').click();
+  check(items.filter((li) => !li.hidden).every((li) => li.dataset.type === 'express'), '전체 권역+고속 필터');
+  $('[data-type-filter="all"]').click();
+  check(items.every((li) => !li.hidden), '전체 필터 복원');
+
+  const search = $('#terminal-search');
+  search.value = '인천공항';
+  fire(search, 'input');
+  const hits = items.filter((li) => !li.hidden);
+  check(hits.length >= 2 && hits.length < items.length, `행선지 검색 ${hits.length}곳`);
+  check(hits.some((li) => li.id === 'cheongju') && hits.some((li) => li.id === 'iksan'), '인천공항 검색에 청주·익산 포함');
+  search.value = '없는검색어zzz';
+  fire(search, 'input');
+  check(items.every((li) => li.hidden) && !$('#terminal-empty').hidden, '결과 없음 빈 상태 표시');
+  search.value = '';
+  fire(search, 'input');
+  check(items.every((li) => !li.hidden), '검색 초기화 복원');
+
+  const jeonju = $('#jeonju-intercity');
+  check(jeonju && jeonju.textContent.includes('서울 남부(서울남부)'), '전주시외 카드에 서울남부 노선');
+  check(jeonju && jeonju.querySelectorAll('details').length >= 5, '전주시외 전체 출발시간 펼치기');
+  const portalCard = $('#suwon');
+  check(portalCard && portalCard.textContent.includes('공식 예매 사이트에서 실시간 조회 필요'), '수원 포털 연결 안내');
+  check($$('a[href*="kobus.co.kr"]').length >= 1 && $$('a[href*="bustago.or.kr"]').length >= 1 && $$('a[href*="txbus.t-money.co.kr"]').length >= 1, '공식 예매 포털 링크 3종');
 }
 
 if (failures.length > 0) {

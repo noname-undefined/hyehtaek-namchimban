@@ -62,6 +62,7 @@ const required = [
   'sources/index.html',
   'about/index.html',
   'contact/index.html',
+  'bus-terminals/index.html',
 ];
 for (const rel of required) {
   check(fs.existsSync(path.join(dist, rel)), `필수 파일 ${rel}`);
@@ -225,12 +226,24 @@ const pageChecks = [
   ['sources/index.html', ['정책 변경 로그', '2026-12-25']],
   ['about/index.html', ['서비스 소개']],
   ['contact/index.html', ['제보 양식', 'mailto', 'GitHub']],
+  ['bus-terminals/index.html', ['전국 시외·고속버스터미널', '번외 메뉴', '고속버스통합예매', '시외버스 통합예매', '버스타고', '공식 예매 사이트에서 실시간 조회 필요', '2026-12-26', '전주시외버스공용터미널', '청주시외버스터미널', '익산공용버스터미널']],
 ];
 for (const [rel, needles] of pageChecks) {
   const s = fs.readFileSync(path.join(dist, rel), 'utf8');
   for (const n of needles) check(s.includes(n), `${rel}: "${n}" 내용 없음`);
 }
 ok('핵심 페이지 필수 콘텐츠 확인');
+
+// 버스 터미널 페이지 추가 확인
+{
+  const bt = fs.readFileSync(path.join(dist, 'bus-terminals/index.html'), 'utf8');
+  const cardCount = (bt.match(/data-terminal-item/g) || []).length;
+  check(cardCount >= 16, `bus-terminals: 터미널 카드 ${cardCount}곳 (16곳 이상)`);
+  check(bt.includes('href="/hyehtaek-namchimban/bus-terminals/"') || bt.includes(`${BASE}/bus-terminals/`), 'bus-terminals: 헤더·푸터·메인에서 배포 경로 포함 링크');
+  const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  check(home.includes(`${BASE}/bus-terminals/`), 'index.html: 번외 버스 터미널 배너 링크');
+  ok('버스 터미널 페이지 확인');
+}
 
 // 가이드 8편
 const guideFiles = htmlFiles.filter((f) => f.includes(`${path.sep}guides${path.sep}`) && !f.endsWith(`${path.sep}guides${path.sep}index.html`));

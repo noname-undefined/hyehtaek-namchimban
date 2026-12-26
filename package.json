@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:dom": "node scripts/smoke-dom.mjs child-benefit && node scripts/smoke-dom.mjs withholding && node scripts/smoke-dom.mjs changes && node scripts/smoke-dom.mjs home && node scripts/smoke-dom.mjs contact && node scripts/smoke-dom.mjs guide",
+    "test:dom": "node scripts/smoke-dom.mjs child-benefit && node scripts/smoke-dom.mjs withholding && node scripts/smoke-dom.mjs changes && node scripts/smoke-dom.mjs home && node scripts/smoke-dom.mjs contact && node scripts/smoke-dom.mjs guide && node scripts/smoke-dom.mjs bus-terminals",
     "check:dist": "node scripts/check-dist.mjs",
     "verify": "npm run test && npm run build && npm run test:dom && npm run check:dist"
   },
