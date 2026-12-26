@@ -288,7 +288,7 @@ export const BUS_TERMINALS: BusTerminal[] = [
         times: [
           "08:00", "13:30", "19:30",
         ],
-        note: "하루 3회",
+        note: "안양역 정류장 출발 · 하루 3회",
         sourceUrl: "https://www.kobus.co.kr/oprninf/alcninqr/oprnAlcnPage.do",
         queryDate: "2026-12-28",
       },
