@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://noname-undefined.github.io/hyehtaek-namchimban/sitemap-index.xml

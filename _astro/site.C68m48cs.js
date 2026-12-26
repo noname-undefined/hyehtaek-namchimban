@@ -1,0 +1,1 @@
+var e=`https://noname-undefined.github.io`.replace(/\/+$/,``),t=function(e){let t=e.replace(/^\/+|\/+$/g,``);return t?`/${t}`:``}(`/hyehtaek-namchimban/`);function n(e){return!e||e===`/`?`${t}/`:/^(https?:)?\/\//.test(e)||e.startsWith(`#`)||e.startsWith(`mailto:`)||e.startsWith(`tel:`)?e:`${t}${e.startsWith(`/`)?e:`/${e}`}`}`${e}${t}`;export{n as t};
