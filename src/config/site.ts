@@ -58,7 +58,7 @@ export const SITE = {
   /** 분석 도구 — 빈 값이면 출력되지 않음 */
   analytics: {
     /** Google Analytics 4 Measurement ID, 예: 'G-XXXXXXXXXX' */
-    ga4MeasurementId: '',
+    ga4MeasurementId: 'G-J9X7HK305S',
     /** Cloudflare Web Analytics 비콘 토큰 (쿠키 없음) */
     cloudflareWebAnalyticsToken: '',
   },
